@@ -1,5 +1,13 @@
 # PowerPoint Android Live
 
+## Hent installationsfiler og kildekode på GitHub
+
+- **[Installationsfiler – GitHub Releases](https://github.com/thebonden/Powerpoint-Android-live/releases):** Åbn den nyeste *pre-release* og vælg `Android-Live-0.0.113-Setup.exe` under **Assets**. Installer ved at lukke PowerPoint og køre EXE som almindelig Windows-bruger.
+- **IT-pakke:** `Android-Live-0.0.113-IT.zip` ligger samme sted under **Assets**.
+- **Kildekode:** Filerne på [main](https://github.com/thebonden/Powerpoint-Android-live) og den tilknyttede versionstag hører til hver udgivelse. Vælg **Code → Download ZIP** for en samlet kildekodekopi.
+- **Bemærk:** `0.0.113` er fortsat en udviklingsversion. Installationsfilen er ikke offentligt udgiversigneret, og livebilledet er et eksternt videovindue placeret efter slidens ramme – ikke et indlejret PowerPoint-videoobjekt.
+
+
 **0.0.113 — development build, not accepted for production use.**
 
 A standalone Windows PowerPoint VSTO add-in for teaching from slides while showing a live Android tablet screen. Pair over **Wi-Fi with a QR code directly from PowerPoint**. No USB connection, OBS Studio, OBS plugin, camera bridge or Android Studio installation is required.
@@ -14,7 +22,7 @@ Distribute **Android-Live-0.0.113-Setup.exe**, one file per recipient. Close Pow
 
 [Installation guide (Danish)](docs/INSTALLATION.md) explains prerequisites, updates, recovery and first tablet connection. The same EXE supports silent central deployment in user context; the IT bundle includes install/uninstall commands, detection and guidance. This is not a machine-wide MSI. The outer EXE is not publicly signed; Microsoft trust prompts still apply. scrcpy is discovered/guided separately.
 
-Download the EXE from the **Android-Live-0.0.113-installation** artifact of a successful GitHub Actions run. GitHub wraps artifacts in a download ZIP; extract just the EXE and share that file. Run **scripts/package.ps1** using PowerShell 7 to build/test both the single-file installer and diagnostic ZIP. Corresponding QR source/licenses are embedded.
+Download the EXE from the **[GitHub Releases](https://github.com/thebonden/Powerpoint-Android-live/releases)** page under the latest *pre-release* → **Assets**. Each tagged release contains the single-file installer, matching IT ZIP and SHA-256 checksums. The release workflow compiles, tests and publishes these assets after merging to `main`. GitHub Actions artifacts are a temporary fallback, not the primary distribution method. Run **scripts/package.ps1** using PowerShell 7 to rebuild the single-file installer and diagnostic ZIP. Corresponding QR source/licenses are embedded.
 ## Central IT deployment and neutral identity
 
 **Android-Live-0.0.113-IT.zip** contains the same EXE, Windows PowerShell wrappers, version-aware detection and [IT deployment instructions](docs/IT-DEPLOYMENT.md). Use user-context Intune/management assignments with --install --silent, --uninstall --silent and --detect. Service accounts are refused. Missing dependencies or publisher trust fail without a dialog and before removing the old add-in; PowerPoint running returns a retry code.
