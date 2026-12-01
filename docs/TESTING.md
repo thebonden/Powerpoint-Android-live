@@ -1,4 +1,4 @@
-# Validation — development version 0.0.114
+# Validation — development version 0.0.115
 
 ## Brand and offline help — 2026-10-26
 
@@ -255,8 +255,17 @@ Record Windows, Office build/channel/bitness, scrcpy version, Android model/vers
 Promotion to **0.1.001** requires the agreed requirements to pass and explicit user acceptance. This matrix is a test plan, not a declaration that those tests have run.
 
 
-## Tool setup 0.0.114
+## Tool setup 0.0.115
 
 Automated tests cover consent denial, HTTPS allowlist, hashes, zip traversal/ADS/duplicates, cancellation, protocol compatibility (fake loopback server), missing files, WinTAK exclusion, version boundaries and independent video processes. Download pin provenance: Google versioned platform-tools_r37.0.3-win.zip (SHA-256 computed from official HTTPS bytes); Genymobile v5.0.1 Windows ZIP hashes from the official GitHub release asset digest. Pins are embedded in ToolSetup.cs and require a reviewed code update; no floating latest URL is used.
 
 Manual hardware acceptance: on a clean Windows x64 user account choose No (no download), then Yes, pair via QR, start two tablets, restart PowerPoint, and verify both saved profiles. With WinTAK running verify it remains connected; with an incompatible test server verify setup refuses the connection. Check proxy/offline, disk-full, cancellation, corrupt download and managed-PC policies. Actual tablet/WinTAK coexistence requires hardware and is not established by unit tests. As with all shared ADB clients, external replacement of the server between the read-only preflight and an upstream client request is a race; no atomic server lease exists in ADB.
+
+
+## Portable presentation profiles and Office TLS
+
+PortableProfilesTests verifies two-device serialization, names/options/identity, referenced-only capture, missing local profiles, duplicate/invalid IDs, malformed XML/DTD/size/version limits, no startup connection, hardware conflicts and QR on a destination that already knows the same tablet under another ID. The integration uses PresentationBeforeSave, PresentationOpen, PresentationSave and WindowActivate; custom XML is scoped by namespace and video checks the file’s expected hardware identity.
+
+Manual Office acceptance: save a two-tablet PPTX on PC A, open it on a fresh PC B with the plugin, authorize each tablet using Opdater valgt / QR, and verify both existing frames. Repeat save/reopen, Save As, no connection, read-only presentation, and a conflicting same-ID local profile. Physical two-PC behavior is not established by pure unit tests.
+
+Run AndroidLive.Tests.exe --probe-tool-https for live official downloads under simulated legacy Office TLS defaults. The process asserts hashes for both packages and verifies no global TLS setting was changed. Normal unit tests do not require internet.

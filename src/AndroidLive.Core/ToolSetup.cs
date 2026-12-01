@@ -13,6 +13,18 @@ namespace AndroidLive.Core
 {
     internal static class ToolSetup
     {
+        internal static HttpClientHandler DownloadHandler() => new HttpClientHandler {
+            AllowAutoRedirect=false,
+            // Office can host the add-in with legacy framework TLS defaults. Scope TLS to this client.
+            SslProtocols=System.Security.Authentication.SslProtocols.Tls12
+        };
+        internal static string DownloadError(Exception error)
+        {
+            var detail=error;
+            while(detail.InnerException!=null)detail=detail.InnerException;
+            return "HTTPS-download mislykkedes. Kontrollér internet, Windows-dato, proxy og firewall. " +
+                "Certifikatkontrollen er ikke slået fra. Detalje: "+detail.Message;
+        }
         private static readonly Dictionary<string, string> selected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         internal static void SelectAdb(string scrcpy, string adb) { if (!string.IsNullOrEmpty(scrcpy)) lock (selected) selected[scrcpy] = adb; }
         internal static string ResolveAdb(string scrcpy)
@@ -123,25 +135,9 @@ namespace AndroidLive.Core
                 }
             }
         }
-        // Consent is supplied only by the explicit confirmation in the setup dialog.
-        internal static async Task<string> InstallAsync(bool platformTools, bool consent, CancellationToken token)
+        internal static async Task DownloadAsync(string url,string archive,CancellationToken token)
         {
-            if (!consent) throw new InvalidOperationException("Download kræver dit samtykke.");
-            string arch = Environment.Is64BitOperatingSystem ? "64" : "32";
-            if ((Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE") ?? "").IndexOf("ARM", StringComparison.OrdinalIgnoreCase) >= 0)
-                throw new IOException("På ARM-pc: følg den officielle scrcpy-vejledning og vælg en kompatibel pakke manuelt.");
-            string folder = platformTools ? "platform-tools-" + PlatformVersion : "scrcpy-win" + arch + "-v" + ScrcpyVersion;
-            string url = platformTools ? "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip" :
-                "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/" + folder + ".zip";
-            string hash = platformTools ? "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d" :
-                arch == "64" ? "b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5" : "0cb65ebf1bce892fa4d1502d699af0c7a1a7f24d7febcb9ef72894e3f23fc2ad";
-            if (!SafeLocal(Root)) throw new IOException("Installationsmappen er ikke en sikker lokal mappe.");
-            Directory.CreateDirectory(Root);
-            string staging = Path.Combine(Root, ".download-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(staging);
-            try {
-                string archive = Path.Combine(staging, "package.zip"), unpack = Path.Combine(staging, "unpack");
-                using (var handler = new HttpClientHandler { AllowAutoRedirect = false })
+                using (var handler = DownloadHandler())
                 using (var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) }) {
                     Uri uri = new Uri(url);
                     for (int redirects = 0; ; redirects++) {
@@ -164,6 +160,26 @@ namespace AndroidLive.Core
                         }
                     }
                 }
+        }
+        // Consent is supplied only by the explicit confirmation in the setup dialog.
+        internal static async Task<string> InstallAsync(bool platformTools, bool consent, CancellationToken token)
+        {
+            if (!consent) throw new InvalidOperationException("Download kræver dit samtykke.");
+            string arch = Environment.Is64BitOperatingSystem ? "64" : "32";
+            if ((Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE") ?? "").IndexOf("ARM", StringComparison.OrdinalIgnoreCase) >= 0)
+                throw new IOException("På ARM-pc: følg den officielle scrcpy-vejledning og vælg en kompatibel pakke manuelt.");
+            string folder = platformTools ? "platform-tools-" + PlatformVersion : "scrcpy-win" + arch + "-v" + ScrcpyVersion;
+            string url = platformTools ? "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip" :
+                "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/" + folder + ".zip";
+            string hash = platformTools ? "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d" :
+                arch == "64" ? "b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5" : "0cb65ebf1bce892fa4d1502d699af0c7a1a7f24d7febcb9ef72894e3f23fc2ad";
+            if (!SafeLocal(Root)) throw new IOException("Installationsmappen er ikke en sikker lokal mappe.");
+            Directory.CreateDirectory(Root);
+            string staging = Path.Combine(Root, ".download-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(staging);
+            try {
+                string archive = Path.Combine(staging, "package.zip"), unpack = Path.Combine(staging, "unpack");
+                await DownloadAsync(url,archive,token).ConfigureAwait(false);
                 VerifyHash(archive, hash); Extract(archive, unpack, token);
                 string relative = Path.Combine(platformTools ? "platform-tools" : folder, platformTools ? "adb.exe" : "scrcpy.exe");
                 string executable = Path.Combine(unpack, relative);
@@ -177,7 +193,8 @@ namespace AndroidLive.Core
                 string final = Path.Combine(Root, folder + "-" + Guid.NewGuid().ToString("N"));
                 Directory.Move(unpack, final);
                 return Path.Combine(final, relative);
-            } finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
+            } catch(HttpRequestException ex) { throw new IOException(DownloadError(ex),ex); }
+            finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
         }
     }
 }

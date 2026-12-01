@@ -17,9 +17,10 @@ namespace AndroidLive
         private Office.IRibbonUI ribbon;
         private UserSettings settings = UserSettings.Load();
         private bool busy;
+        private PresentationProfiles portable;
         private readonly RibbonImages images = new RibbonImages();
         public stdole.IPictureDisp GetImage(Office.IRibbonControl control) => images.Get(control.Id);
-        internal void DisposeImages() => images.Dispose();
+        internal void DisposeImages() {portable?.Dispose();images.Dispose();}
         internal AndroidRibbon(ThisAddIn addIn){this.addIn=addIn;}
         public string GetCustomUI(string ribbonId)
         {
@@ -28,6 +29,8 @@ namespace AndroidLive
         }
         internal void RestoreConnections()
         {
+            portable=new PresentationProfiles(addIn.Application,settings,Refresh);
+            addIn.Controller.AllowFrame=portable.CanDisplay;
             foreach(var profile in settings.Devices)addIn.Controller.ResumeDevice(settings.ScrcpyPath,profile,settings.Save);
             addIn.Controller.SelectDevice(settings.Selected);
         }
@@ -180,6 +183,7 @@ namespace AndroidLive
         {
             using(var dialog=new HelpDialog(LiveAndroidController.Version,()=>
                 "Android Live "+LiveAndroidController.Version+"\n\n"+
+                (portable?.Status??"")+"\n\n"+
                 HelpContent.LocalChecks(ScrcpyLocator.IsComplete(settings.ScrcpyPath),settings.Selected,
                     addIn.Controller?.OverlayEnabled??false,
                     addIn.Controller?.DeviceStateForHelp(settings.SelectedDeviceId)??DeviceState.Stopped)+

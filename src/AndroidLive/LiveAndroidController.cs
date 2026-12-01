@@ -16,7 +16,7 @@ namespace AndroidLive
     /// <summary>Independent external windows per device; all Office access stays on the STA.</summary>
     public sealed class LiveAndroidController : IDisposable
     {
-        public const string Version = "0.0.114";
+        public const string Version = "0.0.115";
         public const string AnchorName = SlideIdentity.Name;
         private const string DeviceTag = SlideIdentity.Tag;
         private readonly PowerPoint.Application app;
@@ -39,6 +39,7 @@ namespace AndroidLive
         private bool transitionPending;
         private string alignment = "Forbind en tablet, og indsæt dens ramme på en slide.";
         public event EventHandler StatusChanged;
+        internal Func<PowerPoint.Presentation,string,bool> AllowFrame;
         public string Status => string.Join("\n", names.Keys.Select(id => Name(id)+": "+
             (recovery.Status(id) ?? (notices.TryGetValue(id,out var notice)?notice:streams.Get(id)?.Status.Detail??"Ikke forbundet."))))+
             "\n"+alignment+(persistenceWarning.Length==0?"":"\n"+persistenceWarning);
@@ -96,7 +97,7 @@ namespace AndroidLive
         }
         private async Task StartStreamAsync(string executable,DeviceProfile profile,CancellationToken cancel)
         {
-            if(!WifiEndpoint.IsValid(profile.Endpoint))throw new ArgumentException("Forbind tabletten med QR først.");
+            if(!WifiEndpoint.IsValid(profile.Endpoint) && string.IsNullOrEmpty(profile.HardwareSerial))throw new ArgumentException("Forbind tabletten med Opdater valgt / QR først. Rammerne bevares.");
             var discovery=new DeviceDiscovery(ToolSetup.ResolveAdb(executable));
             var connection=await discovery.ReconnectAsync(profile,cancel);
             string capture=await CaptureOrientation.ResolveAsync(ToolSetup.ResolveAdb(executable),
@@ -334,7 +335,7 @@ namespace AndroidLive
                         Rectangle bounds;
                         if(!valid || !OverlayGeometry.TryMap(client,page.SlideWidth,page.SlideHeight,
                             anchor.Left,anchor.Top,anchor.Width,anchor.Height,out bounds))continue;
-                        var session=streams.Get(item.Key);
+                        var session=AllowFrame==null || AllowFrame(presentation,item.Key) ? streams.Get(item.Key) : null;
                         bool ready=videoAllowed && session?.Status.State==DeviceState.Running &&
                             NativeWindow.Place(session.Window,hwnd,bounds);
                         var display=frameWaiting.Update(slideKey,item.Key,ready,frameClock.Elapsed);

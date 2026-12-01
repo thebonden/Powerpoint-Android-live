@@ -1,4 +1,20 @@
-## Automatisk klargøring af ADB og scrcpy (0.0.114)
+# Flyt PowerPoint mellem pc’er · 0.0.115
+
+1. På den pc, hvor du sætter slides op, skal Android Live 0.0.115 være installeret. Åbn præsentationen og gem den med **Ctrl+S**. Det gælder også eksisterende præsentationer, der er oprettet i ældre versioner.
+2. Kopiér den gemte `.pptx` eller `.pptm` til præsentations-pc’en.
+3. Installér Android Live 0.0.115 på præsentations-pc’en. **Du behøver ikke Copilot, Codex eller udviklingsværktøjer.** ADB og scrcpy kan klargøres af pluginet.
+4. Åbn præsentationen. Tabletprofilerne hentes ind. Vælg **Forbind valgt**; kræver tabletten ny godkendelse, vælg den importerede tablet og brug **Opdater valgt / QR**. Brug ikke Tilføj tablet til at genskabe en eksisterende rammes tablet.
+5. Gem efter ændringer. Rammernes placering og tabletidentitet bevares, også med flere tablets.
+
+Kun profiler med rammer i præsentationen gemmes. Navne, hardwareidentitet, sidste netværksadresse og billedindstillinger følger med. Ingen ADB-parringsnøgler, adgangskoder eller pc-specifikke programstier gemmes. Import starter ikke forbindelser automatisk og overskriver ikke eksisterende lokale profiler. Filer med identitetskonflikter får ikke lov at vise en forkert tablets billede. Samme tablet kan være kendt under forskellige slide-id’er på de to pc’er; de bevares.
+
+Tabletdata ligger i præsentationens brugerdefinerede XML-del. Gem i moderne PowerPoint-format. Dokumentinspektion eller andre programmer, der fjerner disse data, fjerner også de medfølgende tabletprofiler. Filen kan stadig vises uden plugin, men uden livebillede.
+
+## Rettelse af HTTPS-download
+
+0.0.115 bruger TLS 1.2 på pluginets egen downloadforbindelse, så ældre TLS-standarder i Office ikke forhindrer hentning. PowerPoints globale netværksindstillinger og certifikatkontrol ændres ikke. Fejlbeskeden viser nu den underliggende netværksfejl; proxy/firewall eller certifikatproblemer kan stadig kræve lokal IT-hjælp.
+
+## Automatisk klargøring af ADB og scrcpy (0.0.115)
 
 Klik **Tilføj tablet / QR** eller **Indstillinger → Find automatisk**. Android Live søger efter komplette værktøjer i gemt placering, egen værktøjsmappe, PATH, Android SDK, WinGet og almindelige scrcpy-mapper. Netværksstier, symbolske links og WinTAK-mapper afvises.
 
@@ -12,12 +28,12 @@ Ved checksumfejl, ufuldstændig pakke, timeout eller afbrudt download vælges pa
 
 Den delte server på localhost:5037 kontrolleres via en læseforespørgsel før ADB-operationer og før scrcpy startes. Inkompatible og ukendte svar afvises; ingen automatisk kill-server/reset bruges. QR-helperen kontrollerer igen før hver kommando. WinTAK ændres ikke.
 
-# Nem installation · Android Live 0.0.114
+# Nem installation · Android Live 0.0.115
 
-Del **Android-Live-0.0.114-Setup.exe** med hver bruger. Det er én samlet installationsfil. Der skal ikke pakkes ZIP-filer ud, vælges mapper eller installeres udviklingsværktøjer.
+Del **Android-Live-0.0.115-Setup.exe** med hver bruger. Det er én samlet installationsfil. Der skal ikke pakkes ZIP-filer ud, vælges mapper eller installeres udviklingsværktøjer.
 
 1. Gem præsentationen, og luk PowerPoint.
-2. Dobbeltklik på **Android-Live-0.0.114-Setup.exe**.
+2. Dobbeltklik på **Android-Live-0.0.115-Setup.exe**.
 3. Klik **Installer / opdater**, og følg eventuelle Microsoft-vinduer.
 4. Når installationsprogrammet skriver **Færdig**, start PowerPoint normalt.
 
@@ -77,7 +93,7 @@ Enhedslisten tilhører pc'ens brugerprofil. Flytning af PPTX til en anden pc ove
 
 Programmet hedder **Android Live**. Organisationsnavnet er fjernet fra produktnavn, nye programfiler, namespaces, certifikatnavn og nye datamapper. Gamle identifikatorer findes kun i kompatibilitetskoden, så tidligere installerede udgaver, gemte tabletindstillinger og eksisterende slides kan migreres. Dine egne tablet-navne ændres ikke.
 
-Der er to leverancer: **Android-Live-0.0.114-Setup.exe** til almindelig installation og **Android-Live-0.0.114-IT.zip** til IT med samme EXE, lydløse kommandoer, detektion og vejledning.
+Der er to leverancer: **Android-Live-0.0.115-Setup.exe** til almindelig installation og **Android-Live-0.0.115-IT.zip** til IT med samme EXE, lydløse kommandoer, detektion og vejledning.
 ## Hele skærmen i rammen
 
 Android Live tilpasser automatisk hele Android-skærmen til tabletrammen og forhåndsvisningen. Billedet bevarer sine proportioner og bliver ikke beskåret eller strakt. Hvis rammen og enheden har forskellige formater, vises sorte kanter over/under eller ved siderne. Du kan frit gøre rammen bredere, smallere, større eller mindre. Tilpasningen følger også enhedens rotation.
@@ -111,7 +127,7 @@ Ved et nyt forbindelsesudfald starter de 15 sekunder forfra. Slidens gemte tekst
 ### Rettelse i 0.0.112
 
 I 0.0.111 kunne den gamle tekst stadig ses under den korte opstart: ventefeltets Windows-vindue var markeret synligt, men formularens normale visning var ikke startet. 0.0.112 retter denne visning samt skjul/genvisning. Forsinkelsen er fortsat 15 sekunder for både ikon og ventetekst; livebilledet forsinkes ikke.
-## Logo, ikoner og hjælp i 0.0.114
+## Logo, ikoner og hjælp i 0.0.115
 
 Knapperne i Android Live-fanen har nu ikoner. Vælg **Hjælp og fejlfinding** for at søge i den danske vejledning uden internet. **Status** åbner fanen med lokale kontroller og tekniske detaljer i det samme vindue. Kopiering til support sker kun, når du selv klikker; gennemse indholdet, før du deler det.
 

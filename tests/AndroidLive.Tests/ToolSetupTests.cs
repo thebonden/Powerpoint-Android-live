@@ -38,6 +38,25 @@ internal static class FakeTools
 }
 internal static class ToolSetupTests
 {
+    internal static int ProbeHttps()
+    {
+        var old=System.Net.ServicePointManager.SecurityProtocol;
+        try {
+            // Reproduce legacy TLS defaults inherited from an Office host, in this test process only.
+            System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls;
+            Fixture(root=>{
+                string path=Path.Combine(root,"platform.zip");
+                ToolSetup.DownloadAsync("https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",path,CancellationToken.None).GetAwaiter().GetResult();
+                ToolSetup.VerifyHash(path,"89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d");
+                string scrcpy=Path.Combine(root,"scrcpy.zip");
+                ToolSetup.DownloadAsync("https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-win64-v5.0.1.zip",scrcpy,CancellationToken.None).GetAwaiter().GetResult();
+                ToolSetup.VerifyHash(scrcpy,"b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5");
+                Check(System.Net.ServicePointManager.SecurityProtocol==System.Net.SecurityProtocolType.Tls);
+            });
+            Console.WriteLine("Official HTTPS downloads and hashes passed under legacy host TLS defaults; host configuration unchanged.");return 0;
+        } catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
+        finally{System.Net.ServicePointManager.SecurityProtocol=old;}
+    }
     internal static int ProbePackages(string platformZip,string scrcpyZip)
     {
         try {
@@ -57,6 +76,15 @@ internal static class ToolSetupTests
     }
     internal static void Run(Action<string,Action> test)
     {
+        test("download: host TLS settings and certificate validation stay unchanged",()=>{
+            var before=System.Net.ServicePointManager.SecurityProtocol;
+            using(var handler=ToolSetup.DownloadHandler()) {
+                Check(handler.SslProtocols==System.Security.Authentication.SslProtocols.Tls12);
+                Check(!handler.AllowAutoRedirect && handler.ServerCertificateCustomValidationCallback==null);
+            }
+            Check(System.Net.ServicePointManager.SecurityProtocol==before);
+            Check(ToolSetup.DownloadError(new System.Net.Http.HttpRequestException("generic",new IOException("certificate detail"))).Contains("certificate detail"));
+        });
         test("tools: consent required before filesystem or network work",()=>Reject(()=>ToolSetup.InstallAsync(true,false,CancellationToken.None).GetAwaiter().GetResult()));
         test("tools: approved HTTPS hosts only",()=>{
             foreach(string uri in new[]{"http://dl.google.com/a","https://github.com.evil.test/a","https://user@github.com/a","https://github.com:444/a","file:///C:/test"})
