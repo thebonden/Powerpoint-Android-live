@@ -16,8 +16,11 @@ namespace AndroidLive
     internal static class HelpContent
     {
         internal static readonly HelpTopic[] Topics = {
+            new HelpTopic("qr-wait","QR scanner, men tabletten bliver ved med at vente",
+                "Luk det gamle QR-vindue og åbn Opdater valgt / QR igen. Scan den nye kode under Androids Trådløs fejlfinding.\n\n"+
+                "Android Live 0.0.116 bruger Windows’ enhedsopdagelse, også når en ældre delt ADB-server ikke kan se tablettens signal. Du skal ikke indtaste en parringskode. Den delte ADB-server og firewallregler ændres ikke. Pc og tablet skal kunne nå hinanden på det lokale netværk."),
             new HelpTopic("portable","Flyt præsentationen til en anden pc",
-                "1. På opsætnings-pc’en: åbn præsentationen i Android Live 0.0.115 eller nyere og gem med Ctrl+S. Profiler for tablets med rammer i filen gemmes automatisk.\n\n"+
+                "1. På opsætnings-pc’en: åbn præsentationen i Android Live 0.0.116 eller nyere og gem med Ctrl+S. Profiler for tablets med rammer i filen gemmes automatisk.\n\n"+
                 "2. Kopiér PowerPoint-filen til den anden pc. Installér Android Live dér; Copilot og Codex er ikke nødvendige. Pluginet kan selv klargøre ADB og scrcpy.\n\n"+
                 "3. Åbn filen. Manglende tabletprofiler hentes ind med samme tilknytning til rammerne. Vælg Forbind valgt. Hvis Android ikke har godkendt denne pc, brug Opdater valgt / QR én gang pr. tablet.\n\n"+
                 "Navne, tabletidentitet, seneste adresse, lyd, fingertryk og orientering følger med. Parringsnøgler og programstier følger ikke med. Nye profiler starter ikke automatisk. Eksisterende profiler på pc’en overskrives ikke. Ved identitetskonflikt blokeres det berørte livebillede. Gem efter ændringer. Brug .pptx eller .pptm; fjernelse af brugerdefinerede XML-data med Dokumentinspektion fjerner tabletprofilerne fra filen."),

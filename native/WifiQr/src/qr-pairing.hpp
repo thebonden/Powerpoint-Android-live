@@ -39,15 +39,26 @@ inline std::string qr_payload(const std::string &name,const std::string &secret)
     return "WIFI:T:ADB;S:"+name+";P:"+secret+";;";
 }
 using QrCommand=std::function<std::string(const std::vector<std::string>&,const std::string&)>;
+using QrDiscovery=std::function<std::string(const std::string&,const std::string&)>;
 // The runner only addresses the service carrying this session's random name,
 // then the exact device GUID returned by authenticated pairing. Never guesses ports.
 inline std::string pair_qr(const std::string &name,const std::string &secret,
     const QrCommand &command,const std::function<void(const std::string&)> &status,
-    const std::function<bool()> &cancel,const std::function<void()> &pause,unsigned scan_attempts=120,unsigned connect_attempts=30){
+    const std::function<bool()> &cancel,const std::function<void()> &pause,unsigned scan_attempts=120,unsigned connect_attempts=30,
+    const QrDiscovery &windows_discovery={}){
     auto check_cancel=[&]{if(cancel())throw std::runtime_error("Annulleret");};
     auto discover=[&](const std::string &wanted,const std::string &type,unsigned attempts){
         for(unsigned i=0;i<attempts;++i){
-            check_cancel();auto services=parse_mdns(command({"mdns","services"},{}));check_cancel();
+            check_cancel();
+            if(windows_discovery){
+                auto direct=windows_discovery(wanted,type);check_cancel();
+                if(!direct.empty()){
+                    if(!valid_endpoint(direct))throw std::runtime_error("Ugyldig adresse fra Windows-enhedsopdagelse.");
+                    return direct;
+                }
+            }
+            if(i==5)status("Venter på tablettens QR-signal. Windows og ADB søger på det lokale netværk. Hold QR-parringen åben på tabletten …");
+            auto services=parse_mdns(command({"mdns","services"},{}));check_cancel();
             std::string endpoint;
             for(const auto &s:services)if(s.name==wanted&&s.type==type){
                 if(!endpoint.empty()&&endpoint!=s.endpoint)throw std::runtime_error("Flere adresser for samme enhed. Prøv igen på ét lokalt netværk.");

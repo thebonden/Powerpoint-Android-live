@@ -55,3 +55,9 @@ Klargør / forbind alle checks the last endpoint, then bounded ADB mDNS TLS conn
 The overall discovery deadline is 35 seconds per tablet; each process is limited to four seconds. Cancellation stops only the owned command. No port scanning, pairing expiry changes or network/security changes are performed.
 
 Opdater valgt / QR updates the existing profile, so saved PPTX shape tags remain valid. Omdøb enhed changes only the local display name. New tablets get the Android device name, model, or numbered fallback. Old profiles migrate without losing names/IDs/options. Another PC does not yet import profiles from the PPTX.
+
+## QR bliver ved med at vente på tabletten (0.0.116)
+
+QR-scanningen skal fortsat ske i Androids **Trådløs fejlfinding → Par enhed ved hjælp af en QR-kode**. 0.0.116 bruger Windows’ egen DNS-SD-opdagelse på alle netværkskort. Det løser tilfældet, hvor Windows kan se tablettens signal, mens den delte ADB-servers mDNS-liste er tom. ADB-opdagelse bruges som fallback. Ingen manuel parringskode er nødvendig, og en eksisterende ADB-server stoppes ikke.
+
+Opdatér pluginet, luk det gamle QR-vindue og åbn **Opdater valgt / QR** (eller **Tilføj tablet / QR** for en ny tablet). Scan den nye QR-kode. Parringen matcher kun det tilfældige navn fra denne QR-session, og forbindelsesporten matches til den enhedsidentitet, som den autentificerede parring returnerer. Pc og tablet skal stadig kunne nå hinanden på det lokale netværk.

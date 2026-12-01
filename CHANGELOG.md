@@ -1,3 +1,9 @@
+## 0.0.116
+
+- QR-parring bruger Windows DNS-SD til at finde præcis den aktuelle QR-session og derefter den autentificerede enheds forbindelsesport.
+- ADB mDNS bevares som fallback. Ingen manuel parringskode, firewallændring eller genstart af delt ADB-server.
+- Afbrydelse og timeout bevarer DNS-kaldets levetid indtil Windows-callback er afsluttet. Nye regressionstests for tom ADB-opdagelse.
+
 ## 0.0.115
 
 - Tabletprofiler følger med gemte PowerPoint-filer via en valideret brugerdefineret XML-del; eksisterende slide-id’er bevares.
