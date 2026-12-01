@@ -69,6 +69,14 @@ if($process.ExitCode -ne 0 -or !(Test-Path (Join-Path $verify 'verified.txt'))){
 Write-Host "Single-file installer: $singleFile"
 # Central deployment bundle: user-context scripts, detection and the same EXE.
 $it=Join-Path $stage 'IT'
+foreach($scriptName in @('Install.ps1','Uninstall.ps1')) {
+ if(!(Get-Content (Join-Path $repo "deployment/$scriptName") -Raw).Contains("Android-Live-$version-Setup.exe")) {
+  throw "Deployment wrapper $scriptName does not match package version $version."
+ }
+}
+if(!(Get-Content (Join-Path $repo 'deployment/Detect.ps1') -Raw).Contains("$version.0")) {
+ throw "Deployment detection does not match package version $version."
+}
 New-Item -ItemType Directory -Path $it | Out-Null
 Copy-Item (Join-Path $repo 'deployment/*') $it
 Copy-Item $singleFile $it

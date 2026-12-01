@@ -1,4 +1,4 @@
-# Validation — development version 0.0.113
+# Validation — development version 0.0.114
 
 ## Brand and offline help — 2026-10-26
 

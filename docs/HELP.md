@@ -68,7 +68,7 @@ Lukning af PowerPoint alene slår ikke automatisk genforbindelse fra. Programmet
 
 1. Åbn Indstillinger → Find automatisk. Programmet leder efter en komplet scrcpy-installation.
 
-2. Hvis scrcpy mangler, følg installationsvejledningen i dialogen. Brug scrcpy 4.1 eller nyere og den komplette Windows-pakke; kopier ikke kun scrcpy.exe.
+2. Hvis værktøjer mangler, vælg Installér ADB og scrcpy. Læs licensen og godkend download af Googles Platform Tools og Genymobiles komplette scrcpy-pakke. Filerne kontrolleres med SHA-256 og gemmes under %LOCALAPPDATA%\AndroidLive\Tools. Ingen administratorrettigheder eller ændring af WinTAK/PATH. Du kan også vælge en eksisterende komplet scrcpy 4.1–5.x-installation; ADB findes separat.
 
 3. Ved manuelt valg: vælg scrcpy.exe fra den udpakkede mappe sammen med dens øvrige filer.
 
