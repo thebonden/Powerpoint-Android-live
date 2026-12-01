@@ -1,0 +1,83 @@
+name: Publish Android Live development installer
+
+# Publish verified development builds from the active development branch as pre-releases.
+# Also run after merges to main, while preserving already published version tags.
+# A GitHub Release retains files independently of expiring Actions artifacts.
+on:
+  push:
+    branches:
+      - main
+      - feature/live-android-0.0.001
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-live-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - name: Checkout the verified source
+        uses: actions/checkout@v4
+
+      - name: Compile and run tests
+        shell: pwsh
+        run: ./scripts/build.ps1 -Configuration Release
+
+      - name: Package installers and verify bundled payload
+        shell: pwsh
+        run: ./scripts/package.ps1 -SkipBuild
+
+      - name: Create permanent pre-release with installer and checksums
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$project = Get-Content 'src/AndroidLive/AndroidLive.csproj'
+          $friendlyName = @($project.Project.PropertyGroup.FriendlyName | Where-Object { $_ })[0]
+          $version = $friendlyName -replace '^Android Live ', ''
+          if ($version -notmatch '^0\.0\.\d{3}$') { throw "Unexpected development version: $version" }
+          $tag = "v$version"
+          $files = @(
+            "artifacts/Android-Live-$version-Setup.exe",
+            "artifacts/Android-Live-$version-Setup.exe.sha256",
+            "artifacts/Android-Live-$version-IT.zip",
+            "artifacts/Android-Live-$version-IT.zip.sha256",
+            "artifacts/Android-Live-$version-installation.zip",
+            "artifacts/Android-Live-$version-installation.zip.sha256"
+          )
+          foreach ($file in $files) {
+            if (!(Test-Path -LiteralPath $file)) { throw "Missing release file: $file" }
+          }
+          # Never replace assets under an already published version.
+          # A new binary must get a new numbered version.
+          $PSNativeCommandUseErrorActionPreference = $false
+          $old = & gh release view $tag --repo $env:GH_REPO --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists; no files were overwritten. Bump the version for the next release."
+            exit 0
+          }
+          @"
+          Android Live $version — UDVIKLINGSVERSION / DEVELOPMENT PRE-RELEASE
+
+          Download Android-Live-$version-Setup.exe under Assets for ordinary per-user Windows installation.
+          Download Android-Live-$version-IT.zip for user-context managed deployment.
+          The installation.zip is a diagnostic/development alternative, not the recommended single-file installer.
+          SHA-256 files are attached for verification.
+
+          CAUTION: Not a production-approved build. Publisher signing and device/projector tests are incomplete.
+          Close PowerPoint before installation. This installer does not include scrcpy; see docs/INSTALLATION.md.
+          The live Android video remains a Windows overlay aligned to the slide marker,
+          not native media embedded in the PowerPoint slide or PPTX export.
+
+          Version 0.1.001 is reserved for full acceptance.
+          "@ | Set-Content -Path release-notes.txt -Encoding utf8
+          & gh release create $tag @files --repo $env:GH_REPO --target $env:GITHUB_SHA --prerelease --title "Android Live $version (udviklingsversion)" --notes-file release-notes.txt
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation failed for $tag" }
