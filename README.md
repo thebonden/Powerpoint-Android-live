@@ -2,13 +2,13 @@
 
 ## Hent installationsfiler og kildekode på GitHub
 
-- **[Installationsfiler – GitHub Releases](https://github.com/thebonden/Powerpoint-Android-live/releases):** Åbn den nyeste *pre-release* og vælg `Android-Live-0.0.114-Setup.exe` under **Assets**. Installer ved at lukke PowerPoint og køre EXE som almindelig Windows-bruger.
-- **IT-pakke:** `Android-Live-0.0.114-IT.zip` ligger samme sted under **Assets**.
+- **[Installationsfiler – GitHub Releases](https://github.com/thebonden/Powerpoint-Android-live/releases):** Åbn den nyeste *pre-release* og vælg `Android-Live-0.0.115-Setup.exe` under **Assets**. Installer ved at lukke PowerPoint og køre EXE som almindelig Windows-bruger.
+- **IT-pakke:** `Android-Live-0.0.115-IT.zip` ligger samme sted under **Assets**.
 - **Kildekode:** Udviklingen ligger på [feature/live-android-0.0.001](https://github.com/thebonden/Powerpoint-Android-live/tree/feature/live-android-0.0.001). Hver GitHub Release har også en versionstag og et automatisk kildekode-arkiv. Vælg **Code → Download ZIP** for en samlet kopi.
-- **Bemærk:** `0.0.114` er fortsat en udviklingsversion. Installationsfilen er ikke offentligt udgiversigneret, og livebilledet er et eksternt videovindue placeret efter slidens ramme – ikke et indlejret PowerPoint-videoobjekt.
+- **Bemærk:** `0.0.115` er fortsat en udviklingsversion. Installationsfilen er ikke offentligt udgiversigneret, og livebilledet er et eksternt videovindue placeret efter slidens ramme – ikke et indlejret PowerPoint-videoobjekt.
 
 
-**0.0.114 — development build, not accepted for production use.**
+**0.0.115 — development build, not accepted for production use.**
 
 A standalone Windows PowerPoint VSTO add-in for teaching from slides while showing a live Android tablet screen. Pair over **Wi-Fi with a QR code directly from PowerPoint**. No USB connection, OBS Studio, OBS plugin, camera bridge or Android Studio installation is required.
 
@@ -18,14 +18,14 @@ The Wi-Fi helper reuses the pairing code and ideas from the user's working OBS p
 
 ## Install without development tools
 
-Distribute **Android-Live-0.0.114-Setup.exe**, one file per recipient. Close PowerPoint, double-click the file, and click **Installer / opdater**. The launcher validates/extracts its payload to a fixed per-user appdata directory, guides missing Microsoft prerequisites, migrates recognized old Office registrations, and confirms success through VSTO's exit status and the resulting registration. It attempts to restore the previous version on failure. Settings and presentations are outside the program directory.
+Distribute **Android-Live-0.0.115-Setup.exe**, one file per recipient. Close PowerPoint, double-click the file, and click **Installer / opdater**. The launcher validates/extracts its payload to a fixed per-user appdata directory, guides missing Microsoft prerequisites, migrates recognized old Office registrations, and confirms success through VSTO's exit status and the resulting registration. It attempts to restore the previous version on failure. Settings and presentations are outside the program directory.
 
 [Installation guide (Danish)](docs/INSTALLATION.md) explains prerequisites, updates, recovery and first tablet connection. The same EXE supports silent central deployment in user context; the IT bundle includes install/uninstall commands, detection and guidance. This is not a machine-wide MSI. The outer EXE is not publicly signed; Microsoft trust prompts still apply. scrcpy is discovered/guided separately.
 
 Download the EXE from the **[GitHub Releases](https://github.com/thebonden/Powerpoint-Android-live/releases)** page under the latest *pre-release* → **Assets**. Each tagged release contains the single-file installer, matching IT ZIP and SHA-256 checksums. The release workflow automatically compiles, tests and publishes a new pre-release when a numbered development build is pushed to `feature/live-android-0.0.001`, or after merging to `main`. Publishing runs only after a successful Windows build and package verification. Already published version tags are never overwritten; bump the version for every changed installer. GitHub Actions artifacts are a temporary fallback, not the primary distribution method. Run **scripts/package.ps1** using PowerShell 7 to rebuild the single-file installer and diagnostic ZIP. Corresponding QR source/licenses are embedded.
 ## Central IT deployment and neutral identity
 
-**Android-Live-0.0.114-IT.zip** contains the same EXE, Windows PowerShell wrappers, version-aware detection and [IT deployment instructions](docs/IT-DEPLOYMENT.md). Use user-context Intune/management assignments with --install --silent, --uninstall --silent and --detect. Service accounts are refused. Missing dependencies or publisher trust fail without a dialog and before removing the old add-in; PowerPoint running returns a retry code.
+**Android-Live-0.0.115-IT.zip** contains the same EXE, Windows PowerShell wrappers, version-aware detection and [IT deployment instructions](docs/IT-DEPLOYMENT.md). Use user-context Intune/management assignments with --install --silent, --uninstall --silent and --detect. Service accounts are refused. Missing dependencies or publisher trust fail without a dialog and before removing the old add-in; PowerPoint running returns a retry code.
 
 Product identity, program files, namespaces, new settings paths and development-certificate name are now **Android Live**. A small read-only compatibility class retains released identifiers for settings, registrations and slide frames. User-supplied tablet names are preserved.
 
@@ -115,4 +115,9 @@ The editing preview shows the selected tablet. During a slideshow, it hides and 
 
 The QR helper's reused GPL-2.0-or-later code and MIT QR generator retain their licenses and source under `native/WifiQr`. Keep corresponding helper source with any redistribution. CI provides both binary and helper-source artifacts.
 
-User version **0.0.114** maps to assembly/ClickOnce **0.0.114.0**. Feature branch: `feature/secure-tool-setup-0.0.114`. **0.1.001 requires completed testing and explicit acceptance.**
+User version **0.0.115** maps to assembly/ClickOnce **0.0.115.0**. Feature branch: `feature/portable-tablets-0.0.115`. **0.1.001 requires completed testing and explicit acceptance.**
+
+
+## Present on another PC
+
+Save the presentation once with Android Live 0.0.115 on the authoring PC. Profiles used by slide frames are stored in the PowerPoint file, with names, identity, last endpoint and display preferences. On the destination PC install Android Live, open the file, select the imported tablet and connect. If necessary use **Opdater valgt / QR** to authorize that PC while keeping the frame identity. Copilot/Codex is not required on the presentation PC. See [the transfer guide](docs/INSTALLATION.md). Keys and local executable paths are never embedded; imports do not auto-connect or overwrite local profiles.

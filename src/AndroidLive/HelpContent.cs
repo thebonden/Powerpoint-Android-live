@@ -16,6 +16,11 @@ namespace AndroidLive
     internal static class HelpContent
     {
         internal static readonly HelpTopic[] Topics = {
+            new HelpTopic("portable","Flyt præsentationen til en anden pc",
+                "1. På opsætnings-pc’en: åbn præsentationen i Android Live 0.0.115 eller nyere og gem med Ctrl+S. Profiler for tablets med rammer i filen gemmes automatisk.\n\n"+
+                "2. Kopiér PowerPoint-filen til den anden pc. Installér Android Live dér; Copilot og Codex er ikke nødvendige. Pluginet kan selv klargøre ADB og scrcpy.\n\n"+
+                "3. Åbn filen. Manglende tabletprofiler hentes ind med samme tilknytning til rammerne. Vælg Forbind valgt. Hvis Android ikke har godkendt denne pc, brug Opdater valgt / QR én gang pr. tablet.\n\n"+
+                "Navne, tabletidentitet, seneste adresse, lyd, fingertryk og orientering følger med. Parringsnøgler og programstier følger ikke med. Nye profiler starter ikke automatisk. Eksisterende profiler på pc’en overskrives ikke. Ved identitetskonflikt blokeres det berørte livebillede. Gem efter ændringer. Brug .pptx eller .pptm; fjernelse af brugerdefinerede XML-data med Dokumentinspektion fjerner tabletprofilerne fra filen."),
             new HelpTopic("tools","Installér ADB og scrcpy",
                 "Android Live søger automatisk efter komplette, kompatible værktøjer. Under Indstillinger → Find automatisk kan du også vælge en eksisterende scrcpy-mappe. WinTAK-mapper bruges ikke.\n\n"+
                 "Mangler værktøjerne, kan du godkende download af Googles Android Platform Tools 37.0.3 og Genymobiles scrcpy 5.0.1. Læs Android SDK-licensen via linket før du godkender. HTTPS og faste SHA-256-kontrolsummer beskytter downloadene.\n\n"+

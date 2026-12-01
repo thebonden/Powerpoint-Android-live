@@ -1,3 +1,10 @@
+## 0.0.115
+
+- Tabletprofiler følger med gemte PowerPoint-filer via en valideret brugerdefineret XML-del; eksisterende slide-id’er bevares.
+- Nye pc’er importerer profiler uden automatisk forbindelse. QR på en ny pc bevarer rammerne og afviser forkert kendt hardware.
+- Ingen programstier eller ADB-nøgler i præsentationen. Lokale profiler overskrives ikke; identitetskonflikter blokerer forkert video.
+- HTTPS-download tåler Office-værtens ældre TLS-standarder uden globale ændringer eller deaktiveret certifikatkontrol. Mere præcise netværksfejl.
+
 ## 0.0.114
 
 - Dansk klargøring med automatisk søgning efter separat kompatibel ADB og komplet scrcpy.

@@ -19,12 +19,14 @@ namespace AndroidLive
         internal DeviceProfile AcceptConnection(DeviceProfile device, DeviceConnection connection)
         {
             if(connection==null || !WifiEndpoint.IsValid(connection.Endpoint))throw new ArgumentException("Ugyldig forbindelse.");
+            if(device!=null && device.ImportedFromPresentation && !string.IsNullOrEmpty(device.HardwareSerial) && device.HardwareSerial!=connection.Serial)
+                throw new InvalidOperationException("Den parrede tablet matcher ikke tabletten i præsentationen. Vælg den rigtige tablet og prøv QR igen. Rammerne er ikke ændret.");
             var existing=Devices.FirstOrDefault(d=>d!=device &&
                 ((!string.IsNullOrEmpty(connection.Serial) && d.HardwareSerial==connection.Serial) ||
                  (d.Endpoint==connection.Endpoint && (string.IsNullOrEmpty(connection.Serial)||string.IsNullOrEmpty(d.HardwareSerial)))));
             if(existing!=null) {
-                if(device!=null)throw new InvalidOperationException("Denne tablet er allerede gemt som "+existing.Name+". Vælg den i listen. Den valgte tablets slides er ikke ændret.");
-                device=existing;
+                if(device!=null && !device.ImportedFromPresentation)throw new InvalidOperationException("Denne tablet er allerede gemt som "+existing.Name+". Vælg den i listen. Den valgte tablets slides er ikke ændret.");
+                if(device==null)device=existing;
             }
             if(device==null) {
                 device=new DeviceProfile{Name="Tablet "+(Devices.Count+1),NameMode=DeviceNameMode.Android};
