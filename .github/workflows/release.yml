@@ -1,10 +1,13 @@
 name: Publish Android Live development installer
 
-# Release only versions that have been merged to the default branch.
+# Publish verified development builds from the active development branch as pre-releases.
+# Also run after merges to main, while preserving already published version tags.
 # A GitHub Release retains files independently of expiring Actions artifacts.
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feature/live-android-0.0.001
   workflow_dispatch:
 
 permissions:
@@ -55,6 +58,7 @@ jobs:
           }
           # Never replace assets under an already published version.
           # A new binary must get a new numbered version.
+          $PSNativeCommandUseErrorActionPreference = $false
           $old = & gh release view $tag --repo $env:GH_REPO --json tagName 2>$null
           if ($LASTEXITCODE -eq 0) {
             Write-Host "Release $tag already exists; no files were overwritten. Bump the version for the next release."
