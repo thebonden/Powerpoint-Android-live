@@ -32,6 +32,27 @@ int main(int argc,char**argv){try{
     auto no=[](const std::string&){};auto never=[]{return false;};auto pause=[&]{++pauses;};
     auto endpoint=pair_qr(name,secret,command,no,never,pause,4,4);
     require(endpoint=="10.0.0.8:4444"&&pauses==1,"pairing port must never be returned for PowerPoint");
+    // Regression: Windows sees the QR service while the shared ADB server's mDNS list is empty.
+    commands=0;paired=false;unsigned windows_calls=0;
+    auto windows_discovery=[&](const std::string &wanted,const std::string &type){
+        ++windows_calls;
+        if(!paired){require(wanted==name&&type=="_adb-tls-pairing._tcp","resolve only this QR session");return std::string("10.0.0.8:3333");}
+        require(wanted=="adb-device"&&type=="_adb-tls-connect._tcp","resolve only authenticated device GUID");
+        return std::string("10.0.0.8:4444");
+    };
+    endpoint=pair_qr(name,secret,[&](const auto&a,const auto&input){
+        require(a!=std::vector<std::string>{"mdns","services"},"Windows discovery does not depend on shared ADB mDNS");
+        return command(a,input);
+    },no,never,pause,1,1,windows_discovery);
+    require(endpoint=="10.0.0.8:4444"&&windows_calls==2,"Windows pairing and connection discovery");
+    commands=0;paired=false;
+    require(pair_qr(name,secret,command,no,never,pause,4,4,[](const auto&,const auto&){return std::string();})=="10.0.0.8:4444","ADB discovery remains a fallback");
+    bool invalid_windows=false;
+    try{pair_qr(name,secret,command,no,never,pause,1,1,[](const auto&,const auto&){return std::string("127.0.0.1:55");});}
+    catch(...){invalid_windows=true;}require(invalid_windows,"unsafe Windows endpoint rejected");
+    bool cancelled_windows=false;unsigned calls_before=commands;bool windows_cancel=false;
+    try{pair_qr(name,secret,command,no,[&]{return windows_cancel;},pause,1,1,[&](const auto&,const auto&){windows_cancel=true;return std::string("10.0.0.8:3333");});}
+    catch(...){cancelled_windows=true;}require(cancelled_windows&&commands==calls_before,"cancellation after Windows discovery prevents ADB execution");
     bool caught=false;unsigned before=commands;
     try{pair_qr(name,secret,command,no,[]{return true;},pause);}catch(...){caught=true;}
     require(caught&&commands==before,"cancel before any ADB call");

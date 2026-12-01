@@ -51,7 +51,8 @@ struct App {
                     return Process(adb_path,wide_args,input).wait(cancelled,15000);
                 };
                 auto pause=[&]{for(int i=0;i<20&&!cancelled();++i)Sleep(50);};
-                auto address=pair_qr(name,secret,command,[&](const std::string &s){publish(s);},cancelled,pause);
+                auto discovery=[&](const std::string &wanted,const std::string &type){return resolve_mdns_service(wanted,type,cancelled);};
+                auto address=pair_qr(name,secret,command,[&](const std::string &s){publish(s);},cancelled,pause,120,30,discovery);
                 if(!stop)publish("Forbundet. Kopiér adressen herunder til Wi-Fi-feltet i PowerPoint, og start tabletbilledet.",address,true);
             }catch(const std::exception &e){
                 if(!stop){std::string error=e.what();

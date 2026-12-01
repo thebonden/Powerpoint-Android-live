@@ -18,11 +18,11 @@ $sdkVersion=(Get-ChildItem (Join-Path $sdk 'Include') -Directory | Where-Object 
 $compiler=Join-Path $vc 'bin\Hostx64\x64\cl.exe'
 $includes=@("$vc\include","$sdk\Include\$sdkVersion\ucrt","$sdk\Include\$sdkVersion\um","$sdk\Include\$sdkVersion\shared","$source\src")
 $common=@('/nologo','/std:c++17','/EHsc','/MT','/O2','/W4','/wd4201','/utf-8','/DWIN32_LEAN_AND_MEAN','/DNOMINMAX')+@($includes|ForEach-Object {"/I$_"})
-$link=@('/link',"/LIBPATH:$vc\lib\x64","/LIBPATH:$sdk\Lib\$sdkVersion\ucrt\x64","/LIBPATH:$sdk\Lib\$sdkVersion\um\x64",'user32.lib','gdi32.lib','shell32.lib','bcrypt.lib','ws2_32.lib','/Brepro')
+$link=@('/link',"/LIBPATH:$vc\lib\x64","/LIBPATH:$sdk\Lib\$sdkVersion\ucrt\x64","/LIBPATH:$sdk\Lib\$sdkVersion\um\x64",'user32.lib','gdi32.lib','shell32.lib','bcrypt.lib','ws2_32.lib','dnsapi.lib','/Brepro')
 New-Item -ItemType Directory -Force $build | Out-Null
 Push-Location $build
 try {
- & $compiler @common "$source\src\qr-main.cpp" "$source\src\windows.cpp" "$source\vendor\qrcodegen\qrcodegen.cpp" "/Fe:$build\Android-WiFi-QR.exe" @link /SUBSYSTEM:WINDOWS
+ & $compiler @common "$source\src\qr-main.cpp" "$source\src\windows.cpp" "$source\src\windows-mdns.cpp" "$source\vendor\qrcodegen\qrcodegen.cpp" "/Fe:$build\Android-WiFi-QR.exe" @link /SUBSYSTEM:WINDOWS
  if($LASTEXITCODE -ne 0){throw 'QR helper build failed.'}
  if($RunTests){
   & $compiler @common "$source\tests\qr-tests.cpp" "$source\vendor\qrcodegen\qrcodegen.cpp" "/Fe:$build\qr-tests.exe" @link

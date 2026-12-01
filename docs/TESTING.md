@@ -1,4 +1,4 @@
-# Validation — development version 0.0.115
+# Validation — development version 0.0.116
 
 ## Brand and offline help — 2026-10-26
 
@@ -255,7 +255,7 @@ Record Windows, Office build/channel/bitness, scrcpy version, Android model/vers
 Promotion to **0.1.001** requires the agreed requirements to pass and explicit user acceptance. This matrix is a test plan, not a declaration that those tests have run.
 
 
-## Tool setup 0.0.115
+## Tool setup 0.0.116
 
 Automated tests cover consent denial, HTTPS allowlist, hashes, zip traversal/ADS/duplicates, cancellation, protocol compatibility (fake loopback server), missing files, WinTAK exclusion, version boundaries and independent video processes. Download pin provenance: Google versioned platform-tools_r37.0.3-win.zip (SHA-256 computed from official HTTPS bytes); Genymobile v5.0.1 Windows ZIP hashes from the official GitHub release asset digest. Pins are embedded in ToolSetup.cs and require a reviewed code update; no floating latest URL is used.
 
@@ -269,3 +269,12 @@ PortableProfilesTests verifies two-device serialization, names/options/identity,
 Manual Office acceptance: save a two-tablet PPTX on PC A, open it on a fresh PC B with the plugin, authorize each tablet using Opdater valgt / QR, and verify both existing frames. Repeat save/reopen, Save As, no connection, read-only presentation, and a conflicting same-ID local profile. Physical two-PC behavior is not established by pure unit tests.
 
 Run AndroidLive.Tests.exe --probe-tool-https for live official downloads under simulated legacy Office TLS defaults. The process asserts hashes for both packages and verifies no global TLS setting was changed. Normal unit tests do not require internet.
+
+
+## Windows DNS-SD regression (0.0.116)
+
+Native QR tests cover a Windows resolver that succeeds while ADB discovery is unavailable, the exact random QR session and authenticated GUID passed to that resolver, fallback to ADB, rejected unsafe endpoint, and cancellation before any pairing command. Existing pairing/connection port separation and ambiguity tests remain.
+
+Read-only live diagnostics on the affected PC established that Windows DNS-SD discovers and resolves the Android QR service and its pairing TCP port is reachable while the existing shared ADB server returns an empty mDNS list. No server reset, firewall changes or manual pairing code were used. A full phone scan against the new packaged helper still requires user validation.
+
+Windows API references: https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceresolve and https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceresolvecancel. The asynchronous resolver owns its query, cancel handle and callback context until completion, including after timeout/cancel.

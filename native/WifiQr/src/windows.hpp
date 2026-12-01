@@ -15,6 +15,7 @@
 
 namespace au {
 using Cancel = std::function<bool()>;
+std::string resolve_mdns_service(const std::string &name,const std::string &type,const Cancel &cancel,unsigned timeout_ms=1500);
 std::wstring wide(const std::string &s);
 std::string utf8(const std::wstring &s);
 void check(HRESULT hr, const char *operation);
