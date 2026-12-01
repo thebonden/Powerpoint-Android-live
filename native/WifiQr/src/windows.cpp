@@ -66,7 +66,7 @@ static void check_shared_adb() {
     if(send(c.s,query.data(),int(query.size()),0)!=int(query.size()))throw std::runtime_error("ADB-kontrol mislykkedes.");
     std::string reply(12,' ');int offset=0;
     while(offset<12){int n=recv(c.s,&reply[offset],12-offset,0);if(n<=0)throw std::runtime_error("ADB-serveren svarer ikke. Ingen server er stoppet.");offset+=n;}
-    if(reply!="OKAY00040029")throw std::runtime_error("Inkompatibel delt ADB-server. WinTAK er ikke �ndret. Kontakt IT eller afslut selv andre Android-programmer.");
+    if(reply!="OKAY00040029")throw std::runtime_error("Inkompatibel delt ADB-server. WinTAK er ikke ændret. Kontakt IT eller afslut selv andre Android-programmer.");
 }
 Process::Process(const std::wstring &exe, const std::vector<std::wstring> &args, const std::string &input_data, bool gui) : graceful_close(gui) {
     check_shared_adb();

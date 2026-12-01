@@ -43,22 +43,26 @@ namespace AndroidLive.Core
         internal static IEnumerable<string> AdbCandidates(string scrcpy)
         {
             yield return Path.Combine(Root, "platform-tools-" + PlatformVersion, "platform-tools", "adb.exe");
-            if (Directory.Exists(Root))
-                foreach (string folder in Directory.EnumerateDirectories(Root, "platform-tools-*"))
-                    yield return Path.Combine(folder, "platform-tools", "adb.exe");
+            foreach (string folder in ManagedAdbFolders()) yield return Path.Combine(folder, "platform-tools", "adb.exe");
             if (!string.IsNullOrEmpty(scrcpy)) yield return Path.Combine(Path.GetDirectoryName(scrcpy), "adb.exe");
             foreach (string key in new[] { "ANDROID_SDK_ROOT", "ANDROID_HOME" }) {
                 string sdk = Environment.GetEnvironmentVariable(key);
-                if (!string.IsNullOrWhiteSpace(sdk)) yield return Path.Combine(sdk, "platform-tools", "adb.exe");
+                if (SafeLocal(sdk)) yield return Path.Combine(sdk, "platform-tools", "adb.exe");
             }
             yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Android", "Sdk", "platform-tools", "adb.exe");
             foreach (string folder in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';'))
-                if (!string.IsNullOrWhiteSpace(folder)) yield return Path.Combine(folder.Trim('"'), "adb.exe");
+                if (SafeLocal(folder.Trim().Trim('"'))) yield return Path.Combine(folder.Trim().Trim('"'), "adb.exe");
+        }
+        private static string[] ManagedAdbFolders()
+        {
+            try { return SafeLocal(Root) && Directory.Exists(Root) ? Directory.EnumerateDirectories(Root, "platform-tools-*").Take(64).ToArray() : new string[0]; }
+            catch(IOException) { return new string[0]; }
+            catch(UnauthorizedAccessException) { return new string[0]; }
         }
         internal static bool AdbVersion(string output)
         {
             var m = Regex.Match(output ?? "", @"(?m)^Version (\d+)\.(\d+)\.(\d+)");
-            return (output ?? "").Contains("Android Debug Bridge version 1.0.41") && m.Success &&
+            return Regex.IsMatch(output ?? "", @"(?m)^Android Debug Bridge version 1\.0\.41\r?$") && m.Success &&
                 new Version(m.Groups[1].Value + "." + m.Groups[2].Value + "." + m.Groups[3].Value) >= new Version(30, 0, 0);
         }
         internal static bool ScrcpyVersionSupported(string output)

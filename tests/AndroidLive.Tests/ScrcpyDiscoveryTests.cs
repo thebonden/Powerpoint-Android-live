@@ -18,7 +18,7 @@ internal static class ScrcpyDiscoveryTests
             Assert(ScrcpyLocator.Find(broken,new[]{Path.GetDirectoryName(broken)},new[]{root},CancellationToken.None)==complete);
         }));
         test("scrcpy: missing support files cannot be accepted", () => Fixture(root => {
-            foreach(string file in new[]{"scrcpy.exe","scrcpy-server","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"}) {
+            foreach(string file in new[]{"scrcpy.exe","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"}) {
                 string exe=Package(Path.Combine(root,Guid.NewGuid().ToString("N")));
                 File.Delete(Path.Combine(Path.GetDirectoryName(exe),file));Assert(!ScrcpyLocator.IsComplete(exe));
             }
@@ -45,7 +45,7 @@ internal static class ScrcpyDiscoveryTests
     private static string Package(string folder)
     {
         Directory.CreateDirectory(folder);
-        foreach(string file in new[]{"scrcpy.exe","scrcpy-server","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"})
+        foreach(string file in new[]{"scrcpy.exe","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"})
             File.WriteAllText(Path.Combine(folder,file),"fixture only; never executed");
         return Path.Combine(folder,"scrcpy.exe");
     }

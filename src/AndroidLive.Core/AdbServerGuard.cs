@@ -10,13 +10,16 @@ namespace AndroidLive.Core
 {
     internal static class AdbServerGuard
     {
+        // Tests substitute a private mock listener; production always uses the shared port.
+        internal static int ServerPort = 5037;
         // Query the wire protocol directly: invoking adb to inspect the server could kill it.
-        internal static void Check(int port = 5037)
+        internal static void Check(int port = 0)
         {
+            if(port==0) port=ServerPort;
             using (var client = new TcpClient()) {
                 try {
                     var connect = client.ConnectAsync(IPAddress.Loopback, port);
-                    if (!connect.Wait(1000)) throw new IOException("ADB-serveren svarer ikke. Ingen server er ændret.");
+                    if (!connect.Wait(3000)) throw new IOException("ADB-serveren svarer ikke. Ingen server er ændret.");
                 } catch (AggregateException ex) when (ex.InnerException is SocketException && ((SocketException)ex.InnerException).SocketErrorCode == SocketError.ConnectionRefused) { return; }
                 using (var stream = client.GetStream()) {
                     stream.ReadTimeout = 1000; stream.WriteTimeout = 1000;

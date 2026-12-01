@@ -14,6 +14,16 @@ internal static class FakeTools
     internal static string Exe {
         get {
             if(path!=null) return path;
+            var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
+            AdbServerGuard.ServerPort=((IPEndPoint)listener.LocalEndpoint).Port;
+            Task.Run(()=>{
+                try { while(true) using(var client=listener.AcceptTcpClient()) using(var stream=client.GetStream()) {
+                    var query=new byte[16];int offset=0;
+                    while(offset<query.Length){int count=stream.Read(query,offset,query.Length-offset);if(count==0)break;offset+=count;}
+                    byte[] reply=Encoding.ASCII.GetBytes("OKAY00040029");stream.Write(reply,0,reply.Length);
+                } } catch(SocketException){} catch(ObjectDisposedException){} catch(IOException){}
+            });
+            AppDomain.CurrentDomain.ProcessExit+=(s,e)=>listener.Stop();
             string folder=Path.Combine(Path.GetTempPath(),"AndroidLive-tools-tests-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             path=Path.Combine(folder,"scrcpy.exe");
@@ -28,6 +38,23 @@ internal static class FakeTools
 }
 internal static class ToolSetupTests
 {
+    internal static int ProbePackages(string platformZip,string scrcpyZip)
+    {
+        try {
+            Fixture(root=>{
+                ToolSetup.VerifyHash(platformZip,"89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d");
+                ToolSetup.VerifyHash(scrcpyZip,"b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5");
+                ToolSetup.Extract(platformZip,Path.Combine(root,"adb"),CancellationToken.None);
+                ToolSetup.Extract(scrcpyZip,Path.Combine(root,"scrcpy"),CancellationToken.None);
+                string adb=Path.Combine(root,"adb","platform-tools","adb.exe");
+                string scrcpy=Path.Combine(root,"scrcpy","scrcpy-win64-v5.0.1","scrcpy.exe");
+                Check(ToolSetup.AdbComplete(adb));
+                Check(ToolSetup.AdbVersion(LocalCommand.RunAsync(adb,"version",CancellationToken.None,TimeSpan.FromSeconds(5)).GetAwaiter().GetResult().Output));
+                ToolSetup.ValidateScrcpyAsync(scrcpy,CancellationToken.None).GetAwaiter().GetResult();
+            });
+            Console.WriteLine("Official archive hashes, safe extraction, completeness and versions passed.");return 0;
+        } catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
+    }
     internal static void Run(Action<string,Action> test)
     {
         test("tools: consent required before filesystem or network work",()=>Reject(()=>ToolSetup.InstallAsync(true,false,CancellationToken.None).GetAwaiter().GetResult()));
@@ -38,7 +65,7 @@ internal static class ToolSetupTests
         });
         test("tools: reject old and unknown ADB protocols",()=>{
             Check(ToolSetup.AdbVersion("Android Debug Bridge version 1.0.41\nVersion 37.0.3-123"));
-            foreach(string s in new[]{"", "Android Debug Bridge version 1.0.40\nVersion 37.0.3", "Android Debug Bridge version 1.0.41\nVersion 29.0.6"}) Check(!ToolSetup.AdbVersion(s));
+            foreach(string s in new[]{"", "Android Debug Bridge version 1.0.410\nVersion 37.0.3", "Android Debug Bridge version 1.0.40\nVersion 37.0.3", "Android Debug Bridge version 1.0.41\nVersion 29.0.6"}) Check(!ToolSetup.AdbVersion(s));
         });
         test("tools: scrcpy compatibility boundaries",()=>{
             foreach(string s in new[]{"scrcpy 4.1", "scrcpy 5.0.1"}) Check(ToolSetup.ScrcpyVersionSupported(s));

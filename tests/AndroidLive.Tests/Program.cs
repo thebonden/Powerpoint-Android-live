@@ -16,6 +16,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if(args.Length==3 && args[0]=="--probe-tool-packages") return ToolSetupTests.ProbePackages(args[1],args[2]);
         if (args.Length == 1 && args[0] == "version") { Console.WriteLine("Android Debug Bridge version 1.0.41\nVersion 37.0.3-test"); return 0; }
         if (args.Length == 1 && args[0] == "--version") { Console.WriteLine("scrcpy 5.0.1"); return 0; }
         if (args.Length == 2 && args[0] == "--render-brand-help") return BrandHelpTests.RenderSamples(args[1]);
