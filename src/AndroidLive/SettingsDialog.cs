@@ -23,19 +23,21 @@ namespace AndroidLive
                 using(var dialog=new ScrcpySetupDialog(candidate))if(dialog.ShowDialog(this)==DialogResult.OK){path.Text=candidate.ScrcpyPath;selectedAdb=candidate.AdbPath;}};
             var save=new Button{Left=395,Top=245,Width=90,Text="Gem"};
             save.Click+=async (s,e)=>{
-                save.Enabled=find.Enabled=browse.Enabled=false;
+                string selectedPath=path.Text.Trim();
+                save.Enabled=find.Enabled=browse.Enabled=path.Enabled=false;
                 try {
-                    await ToolSetup.ValidateScrcpyAsync(path.Text.Trim(),System.Threading.CancellationToken.None);
-                    selectedAdb=await ToolSetup.FindAdbAsync(path.Text.Trim(),System.Threading.CancellationToken.None);
+                    await ToolSetup.ValidateScrcpyAsync(selectedPath,System.Threading.CancellationToken.None);
+                    if(IsDisposed)return;
+                    selectedAdb=await ToolSetup.FindAdbAsync(selectedPath,System.Threading.CancellationToken.None);
                     if(selectedAdb==null)throw new InvalidOperationException("Kompatibel ADB mangler. Klik Find automatisk og installér værktøjerne.");
                     if(IsDisposed)return;
                     if(settings.Selected!=null && string.IsNullOrWhiteSpace(name.Text))throw new InvalidOperationException("Giv tabletten et navn.");
-                    settings.ScrcpyPath=path.Text.Trim();
+                    settings.ScrcpyPath=selectedPath;
                     settings.AdbPath=selectedAdb; ToolSetup.SelectAdb(settings.ScrcpyPath,selectedAdb);
                     if(settings.Selected!=null)settings.Selected.Name=name.Text.Trim();
                     settings.Save();DialogResult=DialogResult.OK;Close();
-                } catch(Exception ex){MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
-                finally {if(!IsDisposed)save.Enabled=find.Enabled=browse.Enabled=true;}
+                } catch(Exception ex){if(!IsDisposed)MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+                finally {if(!IsDisposed)save.Enabled=find.Enabled=browse.Enabled=path.Enabled=true;}
             };
             var cancel=new Button{Left=495,Top=245,Width=90,Text="Annuller",DialogResult=DialogResult.Cancel};
             Controls.AddRange(new Control[]{
