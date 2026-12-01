@@ -23,7 +23,7 @@ namespace AndroidLive
 
         internal WifiDialog(string scrcpyPath, string savedEndpoint, bool reconnect, DeviceProfile savedDevice = null)
         {
-            string adb = Path.Combine(Path.GetDirectoryName(scrcpyPath), "adb.exe");
+            string adb = ToolSetup.ResolveAdb(scrcpyPath);
             if (!File.Exists(adb)) throw new FileNotFoundException("adb.exe mangler ved siden af scrcpy.exe. Udpak hele scrcpy-pakken, og vælg den under Settings.");
             string helper = DeploymentFiles.QrHelper(typeof(WifiDialog).Assembly);
             connector = new WifiConnector(adb, helper);

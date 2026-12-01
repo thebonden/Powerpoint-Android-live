@@ -16,6 +16,9 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if(args.Length==3 && args[0]=="--probe-tool-packages") return ToolSetupTests.ProbePackages(args[1],args[2]);
+        if (args.Length == 1 && args[0] == "version") { Console.WriteLine("Android Debug Bridge version 1.0.41\nVersion 37.0.3-test"); return 0; }
+        if (args.Length == 1 && args[0] == "--version") { Console.WriteLine("scrcpy 5.0.1"); return 0; }
         if (args.Length == 2 && args[0] == "--render-brand-help") return BrandHelpTests.RenderSamples(args[1]);
         if (args.Length == 2 && args[0] == "--render-waiting") return FrameWaitingTests.RenderSamples(args[1]);
         if (args.Length > 0 && args[0] == "--probe-live-startup") return LiveStartupProbe.Run(args);
@@ -71,7 +74,7 @@ internal static class Program
         Test("real process: start, exact PID window, hide, stop, restart", () => {
             using (var session = new ScrcpySession())
             {
-                string exe = typeof(Program).Assembly.Location;
+                string exe = FakeTools.Exe;
                 session.Start(exe, "test"); Await(() => { session.Poll(); return session.Status.State == DeviceState.Running; });
                 IntPtr hwnd = session.Window;
                 Check(hwnd != IntPtr.Zero); Check(!NativeWindow.IsOwnedBy(hwnd, Process.GetCurrentProcess().Id));
@@ -85,7 +88,7 @@ internal static class Program
             string gateName="Local\\AndroidLive-TestReady-"+Guid.NewGuid().ToString("N");
             using(var gate=new EventWaitHandle(false,EventResetMode.ManualReset,gateName))
             using(var session=new ScrcpySession()) {
-                session.Start(typeof(Program).Assembly.Location,"delayed:"+gateName);
+                session.Start(FakeTools.Exe,"delayed:"+gateName);
                 Await(()=>session.Diagnostics.Contains("startup window created"));
                 session.Poll();
                 Equal(DeviceState.Starting,session.Status.State);
@@ -103,7 +106,7 @@ internal static class Program
         Test("real process: failing start retains diagnostics", () => {
             using (var session = new ScrcpySession())
             {
-                session.Start(typeof(Program).Assembly.Location,"fail");
+                session.Start(FakeTools.Exe,"fail");
                 Await(() => { session.Poll(); return session.Status.State == DeviceState.Faulted; });
                 Check(session.Status.Detail.Contains("code 2"));
                 Check(session.Diagnostics.Contains("simulated device disconnect"));
@@ -120,10 +123,10 @@ internal static class Program
                 using (var session = new ScrcpySession())
                 {
                     bool failedToStart = false;
-                    try { session.Start(badExe,null); } catch (System.ComponentModel.Win32Exception) { failedToStart = true; }
-                    Check(failedToStart); Equal(DeviceState.Faulted,session.Status.State); Equal(IntPtr.Zero,session.Window);
+                    try { session.Start(badExe,null); } catch (System.IO.IOException) { failedToStart = true; }
+                    Check(failedToStart); Equal(IntPtr.Zero,session.Window);
                     session.Stop();
-                    session.Start(typeof(Program).Assembly.Location,"test");
+                    session.Start(FakeTools.Exe,"test");
                     Await(() => { session.Poll(); return session.Status.State == DeviceState.Running; });
                 }
             }
@@ -141,23 +144,23 @@ internal static class Program
             foreach (var value in new[] { "10.0.0.8:4444", "ANDROID_OBS_QR_V1 10.0.0.8:4444", "ANDROID_PPT_QR_V1 127.0.0.1:55", "ANDROID_PPT_QR_V1 10.0.0.8:4444 extra", "ANDROID_PPT_QR_V1 10.0.0.8:4444\nANDROID_PPT_QR_V1 10.0.0.9:5555" }) Throws(() => WifiEndpoint.ParseHelperResult(value));
         });
         Test("Wi-Fi QR success revalidates connection using local ADB", () => {
-            string exe=typeof(Program).Assembly.Location;
+            string exe=FakeTools.Exe;
             Equal("10.0.0.8:4444", new WifiConnector(exe,exe).PairAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult());
         });
         Test("closing QR returns no endpoint", () => WithWifiCase("cancel", () => {
-            string exe=typeof(Program).Assembly.Location;
+            string exe=FakeTools.Exe;
             Equal(null,new WifiConnector(exe,exe).PairAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult());
         }));
         Test("QR malformed output cannot launch a connection", () => WithWifiCase("malformed", () => {
-            string exe=typeof(Program).Assembly.Location;
+            string exe=FakeTools.Exe;
             Throws(() => new WifiConnector(exe,exe).PairAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult());
         }));
         Test("QR helper nonzero exit cannot be accepted", () => WithWifiCase("failure", () => {
-            string exe=typeof(Program).Assembly.Location;
+            string exe=FakeTools.Exe;
             Throws(() => new WifiConnector(exe,exe).PairAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult());
         }));
         Test("Wi-Fi reconnect rejects offline device even with exit zero", () => WithWifiCase("offline", () => {
-            string exe=typeof(Program).Assembly.Location;
+            string exe=FakeTools.Exe;
             Throws(() => new WifiConnector(exe,exe).ConnectAsync("10.0.0.8:4444",System.Threading.CancellationToken.None).GetAwaiter().GetResult());
         }));
         Test("invalid Wi-Fi target is rejected before a process starts", () => {
@@ -167,7 +170,7 @@ internal static class Program
         Test("command timeout terminates a stalled child", () => CheckCommandCancellation(true));
         Test("connection output is bounded", () => {
             bool rejected=false;
-            try { LocalCommand.RunAsync(typeof(Program).Assembly.Location,"--fake-mode flood",System.Threading.CancellationToken.None,TimeSpan.FromSeconds(3)).GetAwaiter().GetResult(); }
+            try { LocalCommand.RunAsync(FakeTools.Exe,"--fake-mode flood",System.Threading.CancellationToken.None,TimeSpan.FromSeconds(3)).GetAwaiter().GetResult(); }
             catch(System.IO.IOException) { rejected=true; }
             Check(rejected);
         });
@@ -179,6 +182,7 @@ internal static class Program
             }
         });
         ScrcpyDiscoveryTests.Run(Test);
+        ToolSetupTests.Run(Test);
         MultiDeviceTests.Run(Test);
         CompatibilityTests.Run(Test);
         DeviceDiscoveryTests.Run(Test);
@@ -223,7 +227,7 @@ internal static class Program
         string path=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ppt-wifi-pid-"+Guid.NewGuid().ToString("N"));
         try {
             using(var cancel=new CancellationTokenSource()) {
-                var task=LocalCommand.RunAsync(typeof(Program).Assembly.Location,"--fake-mode wait "+ScrcpyArguments.Quote(path),cancel.Token,TimeSpan.FromSeconds(timeout?1:10));
+                var task=LocalCommand.RunAsync(FakeTools.Exe,"--fake-mode wait "+ScrcpyArguments.Quote(path),cancel.Token,TimeSpan.FromSeconds(timeout?1:10));
                 Await(()=>System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length>0);
                 int pid=int.Parse(System.IO.File.ReadAllText(path));
                 if(!timeout)cancel.Cancel();

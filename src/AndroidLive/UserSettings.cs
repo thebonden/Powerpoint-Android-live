@@ -9,6 +9,7 @@ namespace AndroidLive
 {
     public sealed class UserSettings
     {
+        public string AdbPath { get; set; } = "";
         public string ScrcpyPath { get; set; } = "";
         public string Serial { get; set; } = ""; // Older installations: migrated without losing the paired endpoint.
         public string SelectedDeviceId { get; set; } = "";
@@ -71,7 +72,7 @@ namespace AndroidLive
             catch (InvalidOperationException) { settings = new UserSettings(); }
             catch (IOException) { settings = new UserSettings(); }
             catch (UnauthorizedAccessException) { settings = new UserSettings(); }
-            settings.Normalize(); return settings;
+            settings.Normalize(); ToolSetup.SelectAdb(settings.ScrcpyPath, settings.AdbPath); return settings;
         }
         public void Save() => SaveTo(SettingsPath);
         internal void SaveTo(string path)

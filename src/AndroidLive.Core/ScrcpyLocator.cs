@@ -13,28 +13,29 @@ namespace AndroidLive.Core
         internal static bool IsComplete(string executable)
         {
             try {
-                if (!LocalAbsolute(executable) || !string.Equals(Path.GetFileName(executable), "scrcpy.exe", StringComparison.OrdinalIgnoreCase)) return false;
+                if (!ToolSetup.SafeLocal(executable) || !string.Equals(Path.GetFileName(executable), "scrcpy.exe", StringComparison.OrdinalIgnoreCase)) return false;
                 string folder = Path.GetDirectoryName(executable);
-                return File.Exists(executable) && File.Exists(Path.Combine(folder, "adb.exe")) &&
+                return File.Exists(executable) &&
                     File.Exists(Path.Combine(folder, "scrcpy-server")) &&
                     Directory.EnumerateFiles(folder, "SDL*.dll").Any() &&
                     Directory.EnumerateFiles(folder, "avcodec*.dll").Any() &&
                     Directory.EnumerateFiles(folder, "avformat*.dll").Any() &&
-                    Directory.EnumerateFiles(folder, "avutil*.dll").Any();
+                    Directory.EnumerateFiles(folder, "avutil*.dll").Any() &&
+                    Directory.EnumerateFiles(folder, "swresample*.dll").Any() && File.Exists(Path.Combine(folder, "libusb-1.0.dll"));
             }
             catch (Exception ex) when (IsFileError(ex)) { return false; }
         }
-        internal static string Find(string preferred, IEnumerable<string> folders, IEnumerable<string> roots, CancellationToken cancel)
+        internal static string Find(string preferred, IEnumerable<string> folders, IEnumerable<string> roots, CancellationToken cancel, ISet<string> excluded = null)
         {
             cancel.ThrowIfCancellationRequested();
-            if (IsComplete(preferred)) return Path.GetFullPath(preferred);
+            if ((excluded == null || !excluded.Contains(preferred ?? "")) && IsComplete(preferred)) return Path.GetFullPath(preferred);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string folder in folders.Concat(roots.SelectMany(root => CandidateFolders(root, cancel)))) {
                 cancel.ThrowIfCancellationRequested();
                 if (string.IsNullOrWhiteSpace(folder)) continue;
                 try {
                     string candidate = Path.Combine(folder.Trim().Trim('"'), "scrcpy.exe");
-                    if (seen.Add(candidate) && IsComplete(candidate)) return Path.GetFullPath(candidate);
+                    if (seen.Add(candidate) && (excluded == null || !excluded.Contains(candidate)) && IsComplete(candidate)) return Path.GetFullPath(candidate);
                 } catch (Exception ex) when (IsFileError(ex)) { }
             }
             return null;

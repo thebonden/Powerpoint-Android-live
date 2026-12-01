@@ -30,6 +30,7 @@ namespace AndroidLive.Core
             CancellationToken cancellation, TimeSpan timeout, string adbPath = null)
         {
             cancellation.ThrowIfCancellationRequested();
+            if (adbPath != null) await AdbServerGuard.ValidateClientAsync(adbPath, cancellation).ConfigureAwait(false);
             var start = new ProcessStartInfo(executable, arguments) {
                 UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(executable),
                 RedirectStandardOutput = true, RedirectStandardError = true
