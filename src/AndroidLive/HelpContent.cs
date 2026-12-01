@@ -16,6 +16,11 @@ namespace AndroidLive
     internal static class HelpContent
     {
         internal static readonly HelpTopic[] Topics = {
+            new HelpTopic("tools","Installér ADB og scrcpy",
+                "Android Live søger automatisk efter komplette, kompatible værktøjer. Under Indstillinger → Find automatisk kan du også vælge en eksisterende scrcpy-mappe. WinTAK-mapper bruges ikke.\n\n"+
+                "Mangler værktøjerne, kan du godkende download af Googles Android Platform Tools 37.0.3 og Genymobiles scrcpy 5.0.1. Læs Android SDK-licensen via linket før du godkender. HTTPS og faste SHA-256-kontrolsummer beskytter downloadene.\n\n"+
+                "Installationen gemmes under %LOCALAPPDATA%\\AndroidLive\\Tools uden administratorrettigheder eller ændring af PATH. Hele scrcpy-pakken er nødvendig; adb.exe alene viser ikke tabletbilledet. På ARM eller administrerede pc’er kan IT hjælpe via den officielle vejledning.\n\n"+
+                "Ved versionskonflikt med den delte ADB-server stoppes forsøget. Android Live genstarter ikke serveren for at løse konflikten. Afslut selv andre Android-programmer efter behov eller kontakt IT. QR-parring og gemte tablets bevares."),
             new HelpTopic("start","Kom godt i gang",
                 "1. Åbn Android Live-fanen. Brug en Android-tablet med trådløs fejlfinding, normalt Android 11 eller nyere.\n\n"+
                 "2. Tilslut pc og tablet til samme Wi-Fi. Åbn Udviklerindstillinger → Trådløs fejlfinding på tabletten. Menuernes navne kan variere.\n\n"+

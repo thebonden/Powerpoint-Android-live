@@ -100,7 +100,7 @@ namespace AndroidLive
         }
         private bool EnsureScrcpy()
         {
-            if(ScrcpyLocator.IsComplete(settings.ScrcpyPath))return true;
+            if(ScrcpyLocator.IsComplete(settings.ScrcpyPath) && ToolSetup.AdbComplete(settings.AdbPath))return true;
             using(var dialog=new ScrcpySetupDialog(settings))if(dialog.ShowDialog()!=DialogResult.OK)return false;
             settings.Save();return true;
         }

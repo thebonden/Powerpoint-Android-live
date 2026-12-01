@@ -1,3 +1,10 @@
+## 0.0.114
+
+- Dansk klargøring med automatisk søgning efter separat kompatibel ADB og komplet scrcpy.
+- Samtykkebaseret installation af faste officielle versioner med HTTPS, SHA-256, sikker udpakning og brugerlokale mapper.
+- WinTAK-stier udelukkes; delte ADB-servere kontrolleres før kommandoer uden automatisk reset.
+- Versionskontrol, annullering, fejlvejledning og regressionstests for QR og flere tablets.
+
 # Changes
 
 ## 0.0.113 — 2026-10-26 (development)

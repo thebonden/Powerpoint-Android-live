@@ -13,12 +13,12 @@ internal static class ScrcpyDiscoveryTests
             Assert(ScrcpyLocator.Find(saved,new[]{Path.GetDirectoryName(other)},new string[0],CancellationToken.None)==saved);
         }));
         test("scrcpy: incomplete saved package falls back to WinGet layout", () => Fixture(root => {
-            string broken=Package(Path.Combine(root,"broken"));File.Delete(Path.Combine(Path.GetDirectoryName(broken),"adb.exe"));
+            string broken=Package(Path.Combine(root,"broken"));File.Delete(Path.Combine(Path.GetDirectoryName(broken),"scrcpy-server"));
             string complete=Package(Path.Combine(root,"Genymobile.scrcpy_test","scrcpy-win64-v4.1"));
             Assert(ScrcpyLocator.Find(broken,new[]{Path.GetDirectoryName(broken)},new[]{root},CancellationToken.None)==complete);
         }));
         test("scrcpy: missing support files cannot be accepted", () => Fixture(root => {
-            foreach(string file in new[]{"scrcpy.exe","adb.exe","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll"}) {
+            foreach(string file in new[]{"scrcpy.exe","scrcpy-server","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"}) {
                 string exe=Package(Path.Combine(root,Guid.NewGuid().ToString("N")));
                 File.Delete(Path.Combine(Path.GetDirectoryName(exe),file));Assert(!ScrcpyLocator.IsComplete(exe));
             }
@@ -45,7 +45,7 @@ internal static class ScrcpyDiscoveryTests
     private static string Package(string folder)
     {
         Directory.CreateDirectory(folder);
-        foreach(string file in new[]{"scrcpy.exe","adb.exe","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll"})
+        foreach(string file in new[]{"scrcpy.exe","scrcpy-server","scrcpy-server","SDL3.dll","avcodec-test.dll","avformat-test.dll","avutil-test.dll","swresample-test.dll","libusb-1.0.dll"})
             File.WriteAllText(Path.Combine(folder,file),"fixture only; never executed");
         return Path.Combine(folder,"scrcpy.exe");
     }

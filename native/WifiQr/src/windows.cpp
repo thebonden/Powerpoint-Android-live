@@ -47,7 +47,29 @@ std::string sha256(const std::wstring &file) {
     for (auto b : digest) out << std::hex << std::setw(2) << std::setfill('0') << unsigned(b);
     return out.str();
 }
+// Read-only protocol check before every QR ADB command. Never ask adb to probe itself.
+static void check_shared_adb() {
+    WSADATA data{};
+    if (WSAStartup(MAKEWORD(2,2), &data)) throw std::runtime_error("Kan ikke kontrollere ADB-serveren.");
+    struct Cleanup { SOCKET s=INVALID_SOCKET; ~Cleanup(){if(s!=INVALID_SOCKET)closesocket(s);WSACleanup();} } c;
+    c.s=socket(AF_INET,SOCK_STREAM,IPPROTO_TCP);
+    if(c.s==INVALID_SOCKET)throw std::runtime_error("Kan ikke kontrollere ADB-serveren.");
+    DWORD timeout=1000;
+    setsockopt(c.s,SOL_SOCKET,SO_RCVTIMEO,reinterpret_cast<const char*>(&timeout),sizeof(timeout));
+    setsockopt(c.s,SOL_SOCKET,SO_SNDTIMEO,reinterpret_cast<const char*>(&timeout),sizeof(timeout));
+    sockaddr_in address{};address.sin_family=AF_INET;address.sin_port=htons(5037);address.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+    if(connect(c.s,reinterpret_cast<sockaddr*>(&address),sizeof(address))==SOCKET_ERROR){
+        if(WSAGetLastError()==WSAECONNREFUSED)return;
+        throw std::runtime_error("ADB-serveren kunne ikke kontrolleres. Ingen server er stoppet.");
+    }
+    const std::string query="000chost:version";
+    if(send(c.s,query.data(),int(query.size()),0)!=int(query.size()))throw std::runtime_error("ADB-kontrol mislykkedes.");
+    std::string reply(12,' ');int offset=0;
+    while(offset<12){int n=recv(c.s,&reply[offset],12-offset,0);if(n<=0)throw std::runtime_error("ADB-serveren svarer ikke. Ingen server er stoppet.");offset+=n;}
+    if(reply!="OKAY00040029")throw std::runtime_error("Inkompatibel delt ADB-server. WinTAK er ikke �ndret. Kontakt IT eller afslut selv andre Android-programmer.");
+}
 Process::Process(const std::wstring &exe, const std::vector<std::wstring> &args, const std::string &input_data, bool gui) : graceful_close(gui) {
+    check_shared_adb();
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
     Handle writeEnd, input, inputWriter;
     if (!CreatePipe(&output.h, &writeEnd.h, &sa, 0)) throw std::runtime_error("CreatePipe failed");

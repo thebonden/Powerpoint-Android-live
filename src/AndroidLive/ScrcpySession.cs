@@ -23,6 +23,8 @@ namespace AndroidLive
             if (!Path.IsPathRooted(executable ?? "") || !File.Exists(executable) ||
                 !string.Equals(Path.GetExtension(executable), ".exe", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Choose the full path to the official scrcpy.exe in Settings.");
+            ToolSetup.ValidateScrcpyAsync(executable, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+            AdbServerGuard.ValidateClientAsync(ToolSetup.ResolveAdb(executable), System.Threading.CancellationToken.None).GetAwaiter().GetResult();
             title = "Android Live Project-LIVE-" + Guid.NewGuid().ToString("N");
             lock (logLock) log = "";
             var start = new ProcessStartInfo(executable, ScrcpyArguments.Build(title, serial, audio, touches, orientation))
@@ -33,7 +35,8 @@ namespace AndroidLive
             // Keep automatic video recovery from activating the SDL window over PowerPoint.
             start.EnvironmentVariables["SDL_WINDOW_ACTIVATE_WHEN_SHOWN"]="0";
             start.EnvironmentVariables["SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN"]="1";
-            LocalCommand.SetAdbEnvironment(start, Path.Combine(Path.GetDirectoryName(executable), "adb.exe"));
+            start.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(Path.GetDirectoryName(executable), "scrcpy-server");
+            LocalCommand.SetAdbEnvironment(start, ToolSetup.ResolveAdb(executable));
             process = new Process { StartInfo = start };
             process.ErrorDataReceived += Capture;
             process.OutputDataReceived += Capture;

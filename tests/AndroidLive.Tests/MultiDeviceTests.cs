@@ -39,7 +39,7 @@ internal static class MultiDeviceTests
             }
         });
         test("orientation ADB query is scoped, validated and cancellable",()=>{
-            string exe=typeof(MultiDeviceTests).Assembly.Location;
+            string exe=FakeTools.Exe;
             Check(CaptureOrientation.ResolveAsync(exe,"10.0.0.8:4444",VideoOrientation.Landscape,CancellationToken.None).GetAwaiter().GetResult()=="@90");
             Check(CaptureOrientation.ResolveAsync("missing.exe","",VideoOrientation.Automatic,CancellationToken.None).GetAwaiter().GetResult()==null);
             using(var cts=new CancellationTokenSource()){
@@ -66,7 +66,7 @@ internal static class MultiDeviceTests
             Check(copy.Devices[0].Audio&&copy.Devices[0].Name=="Tablet Æ"&&copy.Devices[0].Orientation==VideoOrientation.Landscape);
         });
         test("recovery restarts an exited real child while another stream keeps its window",()=>{
-            string exe=typeof(MultiDeviceTests).Assembly.Location;var now=DateTime.UtcNow;int restarted=0;
+            string exe=FakeTools.Exe;var now=DateTime.UtcNow;int restarted=0;
             using(var streams=new DeviceStreams())
             using(var recovery=new ConnectionRecovery(()=>now)){
                 var first=streams.Start("a",exe,"test-a",false,false,null);
@@ -86,7 +86,7 @@ internal static class MultiDeviceTests
             }
         });
         test("two live processes remain independent across stop, restart, failure and removal",()=>{
-            string exe=typeof(MultiDeviceTests).Assembly.Location;
+            string exe=FakeTools.Exe;
             using(var streams=new DeviceStreams()){
                 var first=streams.Start("a",exe,"test-a",false,true,"@0");
                 var second=streams.Start("b",exe,"test-b",true,false,"@90");

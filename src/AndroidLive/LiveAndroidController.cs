@@ -16,7 +16,7 @@ namespace AndroidLive
     /// <summary>Independent external windows per device; all Office access stays on the STA.</summary>
     public sealed class LiveAndroidController : IDisposable
     {
-        public const string Version = "0.0.113";
+        public const string Version = "0.0.114";
         public const string AnchorName = SlideIdentity.Name;
         private const string DeviceTag = SlideIdentity.Tag;
         private readonly PowerPoint.Application app;
@@ -97,9 +97,9 @@ namespace AndroidLive
         private async Task StartStreamAsync(string executable,DeviceProfile profile,CancellationToken cancel)
         {
             if(!WifiEndpoint.IsValid(profile.Endpoint))throw new ArgumentException("Forbind tabletten med QR først.");
-            var discovery=new DeviceDiscovery(Path.Combine(Path.GetDirectoryName(executable),"adb.exe"));
+            var discovery=new DeviceDiscovery(ToolSetup.ResolveAdb(executable));
             var connection=await discovery.ReconnectAsync(profile,cancel);
-            string capture=await CaptureOrientation.ResolveAsync(Path.Combine(Path.GetDirectoryName(executable),"adb.exe"),
+            string capture=await CaptureOrientation.ResolveAsync(ToolSetup.ResolveAdb(executable),
                 connection.Endpoint,profile.Orientation,cancel);
             cancel.ThrowIfCancellationRequested();EnsureThread();
             profile.Endpoint=connection.Endpoint;profile.HardwareSerial=connection.Serial;
@@ -121,7 +121,7 @@ namespace AndroidLive
             if(string.IsNullOrEmpty(profile.HardwareSerial)){
                 notices[profile.Id]="Enhedens identitet mangler til automatisk genforbindelse. Brug Forbind valgt én gang.";return;
             }
-            var discovery=new DeviceDiscovery(Path.Combine(Path.GetDirectoryName(executable),"adb.exe"));
+            var discovery=new DeviceDiscovery(ToolSetup.ResolveAdb(executable));
             recovery.Track(profile.Id,()=>streams.Get(profile.Id)?.Status.State??DeviceState.Stopped,
                 async cancel=>{
                     await StartStreamAsync(executable,profile,cancel);

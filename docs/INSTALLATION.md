@@ -1,3 +1,17 @@
+## Automatisk klargøring af ADB og scrcpy (0.0.114)
+
+Klik **Tilføj tablet / QR** eller **Indstillinger → Find automatisk**. Android Live søger efter komplette værktøjer i gemt placering, egen værktøjsmappe, PATH, Android SDK, WinGet og almindelige scrcpy-mapper. Netværksstier, symbolske links og WinTAK-mapper afvises.
+
+Mangler kompatible værktøjer, vælg **Installér ADB og scrcpy…**. Før download vises versioner, kilde, destination og licensinformation. **Nej** henter intet. **Ja** henter Google Android Platform Tools 37.0.3 og Genymobile scrcpy 5.0.1 via HTTPS, kontrollerer faste SHA-256-værdier, udpakker hele pakkerne og kontrollerer versionerne før de vælges.
+
+Filerne ligger i nye mapper under `%LOCALAPPDATA%\AndroidLive\Tools`. Der kræves ikke administratorrettigheder. PATH og eksisterende installationer ændres ikke. Installationsprogrammet til selve pluginet foretager ingen skjult værktøjsdownload. ARM-maskiner får manuel officiel vejledning; respekter virksomhedens IT-politik.
+
+ADB skal bruge protokol 1.0.41 og Platform Tools mindst 30.0.0. scrcpy 4.1–5.x understøttes, med server, SDL, FFmpeg, swresample og libusb. En enkelt adb.exe er ikke tilstrækkelig. ADB kan ligge separat fra scrcpy og vælges eksplicit til både QR, enhedsopslag og videoforbindelse.
+
+Ved checksumfejl, ufuldstændig pakke, timeout eller afbrudt download vælges pakken ikke. Prøv igen eller vælg en komplet eksisterende installation. Tidligere valgte værktøjer og tablets bevares. En fuldført første pakke kan genbruges ved senere søgning, hvis anden download afbrydes.
+
+Den delte server på localhost:5037 kontrolleres via en læseforespørgsel før ADB-operationer og før scrcpy startes. Inkompatible og ukendte svar afvises; ingen automatisk kill-server/reset bruges. QR-helperen kontrollerer igen før hver kommando. WinTAK ændres ikke.
+
 # Nem installation · Android Live 0.0.113
 
 Del **Android-Live-0.0.113-Setup.exe** med hver bruger. Det er én samlet installationsfil. Der skal ikke pakkes ZIP-filer ud, vælges mapper eller installeres udviklingsværktøjer.
